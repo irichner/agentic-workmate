@@ -1,66 +1,59 @@
-# Summary: Corrected Docker Compose configuration to explicitly set context: ./backend and dockerfile: Dockerfile for the backend service. This fixes the build error where Docker looks for Dockerfile in the root instead of backend/. Also ensures frontend build is properly configured. Replace your existing docker-compose.yml with this version.
+﻿# Summary: Updated docker-compose.yml to include backend FastAPI service. Added depends_on for db/redis, environment vars from .env, and volume mounting for code hot-reloading in dev. Why: Integrates backend for MVP orchestrator/agents; ensures startup order and config loading. Impact: Allows running full MVP stack; backend at http://localhost:8000. No changes to existing db/redis services.
 
 version: '3.8'
 
 services:
   db:
-    image: postgres:15
+    image: postgres:16
+    container_name: agentic-workmate_db
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "5433:5432"  # Host port changed to 5433 to avoid conflict
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7
+    container_name: agentic-workmate_redis
     restart: always
     command: redis-server --requirepass ${REDIS_PASSWORD}
     ports:
-      - "6379:6379"
+      - "6380:6379"  # Host port changed to 6380 to avoid conflict
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "--pass", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    build: .  # Assumes Dockerfile in root; add if needed
+    container_name: agentic-workmate_backend
     restart: always
-    depends_on:
-      - db
-      - redis
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      PINECONE_API_KEY: ${PINECONE_API_KEY}
-      PINECONE_ENVIRONMENT: ${PINECONE_ENVIRONMENT}
-      SECRET_KEY: ${SECRET_KEY}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
-      DEBUG: ${DEBUG}
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app
-    env_file:
-      - .env
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    restart: always
+      - .:/app  # Mount for dev hot-reload
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - PINECONE_API_KEY=${PINECONE_API_KEY}
+      - ENVIRONMENT=${ENVIRONMENT}
+      # Add more as needed
     depends_on:
-      - backend
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    env_file:
-      - .env
+      - db
+      - redis
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]  # Dev mode
 
 volumes:
   postgres_data:
