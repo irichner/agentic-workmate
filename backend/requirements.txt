@@ -1,0 +1,14 @@
+# Summary: Requirements for backend. Includes core libs for orchestrator, agents, and integrations. This file is placed in the backend/ directory to ensure dependencies are installed during the Docker build.
+
+fastapi==0.104.1
+uvicorn==0.23.2
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+pydantic==2.5.2
+langchain==0.0.339
+langgraph==0.0.1  # Assuming early version; update as needed
+crewai==0.1.0  # For multi-agent if using CrewAI
+pinecone-client==2.2.4
+redis==5.0.1
+python-dotenv==1.0.0
+pyjwt==2.8.0
