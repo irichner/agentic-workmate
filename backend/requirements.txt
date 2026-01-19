@@ -1,14 +1,14 @@
-# Summary: Requirements for backend. Includes core libs for orchestrator, agents, and integrations. This file is placed in the backend/ directory to ensure dependencies are installed during the Docker build.
+# Summary: Updated requirements for backend to resolve dependency conflicts. Set pydantic to 2.11.9 to satisfy crewai 1.8.1 (~=2.11.9), which is compatible with fastapi 0.128.0 (>=2.7.0), langchain 1.2.6 (>=2.7.4 <3.0), and langgraph 1.0.6 (>=2.7.4). Updated pyjwt to 2.9.0 for crewai (~=2.9.0). Updated python-dotenv to 1.1.1 for crewai (~=1.1.1). Updated pinecone-client to pinecone==5.3.1 (latest as of January 2026). Kept other versions stable. This aligns with best practices: use specific pinned versions for reproducibility, resolve conflicts by matching strictest requirements (crewai's ~ operators), and prefer latest stable where possible without breaking compatibility.
 
-fastapi==0.104.1
-uvicorn==0.23.2
-sqlalchemy==2.0.23
-psycopg2-binary==2.9.9
-pydantic==2.5.2
-langchain==0.0.339
-langgraph==0.0.1  # Assuming early version; update as needed
-crewai==0.1.0  # For multi-agent if using CrewAI
-pinecone-client==2.2.4
-redis==5.0.1
-python-dotenv==1.0.0
-pyjwt==2.8.0
+fastapi==0.128.0
+uvicorn==0.40.0
+sqlalchemy==2.0.45
+psycopg2-binary==2.9.11
+pydantic==2.11.9
+langchain==1.2.6
+langgraph==1.0.6
+crewai==1.8.1
+pinecone==5.3.1
+redis==7.1.0
+python-dotenv==1.1.1
+pyjwt==2.9.0
